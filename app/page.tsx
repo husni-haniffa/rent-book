@@ -1,7 +1,11 @@
+"use client"
+import { UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function Home() {
+  const { isLoaded, isSignedIn } = useUser();
+
   return (
     <div className="flex min-h-screen flex-col bg-[#f8faf8] text-slate-950">
       <header className="border-b border-slate-200/80 bg-white/80">
@@ -13,26 +17,33 @@ export default function Home() {
             RentBook
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link
-              href="/sign-in"
-              className={buttonVariants({
-                variant: "ghost",
-                size: "lg",
-                className: "h-10 px-3 text-slate-700 sm:px-4",
-              })}
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/sign-up"
-              className={buttonVariants({
-                size: "lg",
-                className:
-                  "h-10 bg-emerald-700 px-3 text-white hover:bg-emerald-800 sm:px-4",
-              })}
-            >
-              Sign up
-            </Link>
+            {isLoaded &&
+              (isSignedIn ? (
+                <UserButton />
+              ) : (
+                <>
+                  <Link
+                    href="/sign-in"
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "lg",
+                      className: "h-10 px-3 text-slate-700 sm:px-4",
+                    })}
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    className={buttonVariants({
+                      size: "lg",
+                      className:
+                        "h-10 bg-emerald-700 px-3 text-white hover:bg-emerald-800 sm:px-4",
+                    })}
+                  >
+                    Sign up
+                  </Link>
+                </>
+              ))}
           </div>
         </nav>
       </header>
