@@ -4,8 +4,8 @@ export default async function DashboardPage() {
   await auth.protect();
 
   return (
-    <main className="min-h-screen bg-[#f8faf8] px-4 py-10 text-slate-950 sm:px-6 lg:px-8">
-      <section className="mx-auto w-full max-w-7xl">
+    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section>
         <p className="text-sm font-semibold tracking-wide text-emerald-700">
           RentBook workspace
         </p>
