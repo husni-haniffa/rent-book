@@ -19,7 +19,19 @@ export default function Home() {
           <div className="flex items-center gap-1 sm:gap-2">
             {isLoaded &&
               (isSignedIn ? (
-                <UserButton />
+                <>
+                  <Link
+                    href="/dashboard"
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "lg",
+                      className: "h-10 px-3 text-slate-700 sm:px-4",
+                    })}
+                  >
+                    Dashboard
+                  </Link>
+                  <UserButton />
+                </>
               ) : (
                 <>
                   <Link
