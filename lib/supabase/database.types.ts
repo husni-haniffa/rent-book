@@ -25,6 +25,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      properties: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          address: string;
+          notes: string | null;
+          archived_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          address: string;
+          notes?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          address?: string;
+          notes?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
