@@ -194,7 +194,39 @@ export function DashboardOverviewPage() {
             No tenants currently owe rent.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="divide-y divide-slate-100 md:hidden">
+              {overview.owingTenants.map((tenant) => (
+                <article key={tenant.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words font-semibold text-slate-950">
+                        {tenant.name}
+                      </h3>
+                      <p className="mt-1 break-words text-sm text-slate-600">
+                        {tenant.propertyName}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-right font-semibold text-slate-950">
+                      {formatLkr(tenant.outstanding)}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-sm text-slate-600">
+                    <span>Months behind</span>
+                    <span className="font-medium text-slate-900">
+                      {tenant.monthsBehind}
+                    </span>
+                  </div>
+                  <Button
+                    className="w-full bg-emerald-700 text-white hover:bg-emerald-800"
+                    onClick={() => setSelectedTenantId(tenant.id)}
+                  >
+                    Record payment
+                  </Button>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -233,7 +265,8 @@ export function DashboardOverviewPage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
       </section>
 
@@ -262,7 +295,63 @@ export function DashboardOverviewPage() {
             No active properties yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="divide-y divide-slate-100 md:hidden">
+              {overview.properties.map((property) => {
+                const occupied = property.tenantName !== null;
+
+                return (
+                  <article key={property.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="min-w-0 break-words font-semibold text-slate-950">
+                        {property.name}
+                      </h3>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                          occupied
+                            ? "bg-emerald-50 text-emerald-800"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {occupied ? "Occupied" : "Vacant"}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                          Current tenant
+                        </p>
+                        <p className="mt-1 break-words text-slate-900">
+                          {property.tenantName ?? "—"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                          Rent
+                        </p>
+                        <p className="mt-1 text-slate-900">
+                          {property.rentAmount === null ||
+                          property.rentPeriod === null
+                            ? "—"
+                            : `${formatLkr(property.rentAmount)} ${property.rentPeriod}`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
+                      <span className="text-slate-600">Payment state</span>
+                      <span className="text-right font-medium text-slate-900">
+                        {property.outstanding === null
+                          ? "—"
+                          : property.outstanding > 0
+                            ? `Owes ${formatLkr(property.outstanding)}`
+                            : "Paid up"}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -306,7 +395,8 @@ export function DashboardOverviewPage() {
                 })}
               </TableBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
       </section>
 
@@ -335,7 +425,26 @@ export function DashboardOverviewPage() {
             No payments have been recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="divide-y divide-slate-100 md:hidden">
+              {overview.recentPayments.map((payment) => (
+                <article key={payment.id} className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-medium text-slate-900">
+                      {payment.tenantName}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {formatDate(payment.paidOn)} ·{" "}
+                      {paymentMethodLabel(payment.paymentMethod)}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-semibold text-slate-950">
+                    {formatLkr(payment.amount)}
+                  </p>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -364,7 +473,8 @@ export function DashboardOverviewPage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
       </section>
 

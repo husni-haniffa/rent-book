@@ -4,7 +4,7 @@ import { propertyDatabaseError, unexpectedPropertyError } from "@/lib/properties
 import { parsePropertyInput } from "@/lib/properties/validation";
 import { createClerkSupabaseServerClient } from "@/lib/supabase/server";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5;
 
 export async function GET(request: Request) {
   const { userId } = await auth();
@@ -34,9 +34,41 @@ export async function GET(request: Request) {
       return propertyDatabaseError(error);
     }
 
+    const propertyIds = data.map((property) => property.id);
+    const { data: activeTenants, error: tenantsError } = propertyIds.length
+      ? await supabase
+          .from("tenants")
+          .select("id,property_id,name,rent_amount,rent_period")
+          .eq("user_id", userId)
+          .in("property_id", propertyIds)
+          .is("ended_on", null)
+      : { data: [], error: null };
+
+    if (tenantsError) {
+      return propertyDatabaseError(tenantsError);
+    }
+
+    const activeTenantsByProperty = new Map(
+      (activeTenants ?? []).map((tenant) => [tenant.property_id, tenant]),
+    );
+
     return NextResponse.json({
       data: {
-        properties: data,
+        properties: data.map((property) => {
+          const tenant = activeTenantsByProperty.get(property.id);
+
+          return {
+            ...property,
+            activeTenant: tenant
+              ? {
+                  id: tenant.id,
+                  name: tenant.name,
+                  rent_amount: Number(tenant.rent_amount),
+                  rent_period: tenant.rent_period,
+                }
+              : null,
+          };
+        }),
         page,
         pageSize: PAGE_SIZE,
         total: count ?? 0,
