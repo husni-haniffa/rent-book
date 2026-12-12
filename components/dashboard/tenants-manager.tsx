@@ -775,7 +775,11 @@ export function TenantsManager() {
         },
       ),
     onSuccess: async (_tenant, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ["tenants"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tenants"] }),
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+      ]);
       setIsFormOpen(false);
       setEditingTenant(null);
       if (!variables.tenantId) {
@@ -801,7 +805,11 @@ export function TenantsManager() {
         },
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["tenants"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tenants"] }),
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+      ]);
       setEndingTenant(null);
       toast.success("Tenancy ended. The tenant history has been kept.");
     },
@@ -918,7 +926,103 @@ export function TenantsManager() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-slate-100 lg:hidden">
+              {tenants.map((tenant) => (
+                <article
+                  key={tenant.id}
+                  className="px-4 py-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="break-words font-semibold text-slate-950">
+                        {tenant.name}
+                      </h2>
+                      {tenant.phone && (
+                        <p className="mt-1 text-sm text-slate-600">
+                          {tenant.phone}
+                        </p>
+                      )}
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        tenant.ended_on
+                          ? "bg-slate-100 text-slate-700"
+                          : "bg-emerald-50 text-emerald-800"
+                      }`}
+                    >
+                      {tenant.ended_on ? "Ended" : "Active"}
+                    </span>
+                  </div>
+                  <div className="mt-3 space-y-3 text-sm">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        Property
+                      </p>
+                      <p className="mt-1 font-medium text-slate-900">
+                        {tenant.property?.name ?? "Property unavailable"}
+                      </p>
+                      {tenant.property?.address && (
+                        <p className="mt-1 text-slate-600">
+                          {tenant.property.address}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-600">Rent</span>
+                      <span className="font-medium text-slate-900">
+                        LKR {tenant.rent_amount.toLocaleString("en-LK", {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        {tenant.rent_period}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-slate-600">
+                        Move-in: {formatDate(tenant.start_date)}
+                      </p>
+                      {tenant.lease_end_date && (
+                        <p className="mt-1 text-slate-600">
+                          Planned move-out: {formatDate(tenant.lease_end_date)}
+                        </p>
+                      )}
+                      {tenant.ended_on && (
+                        <p className="mt-1 text-slate-600">
+                          Actual move-out: {formatDate(tenant.ended_on)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/dashboard/tenants/${encodeURIComponent(tenant.id)}`}
+                    className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-emerald-800 underline-offset-4 hover:underline"
+                  >
+                    Rent history
+                  </Link>
+                  {tenant.ended_on === null && (
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setEditingTenant(tenant);
+                          setIsFormOpen(true);
+                        }}
+                      >
+                        Edit tenant
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="text-amber-800"
+                        onClick={() => setEndingTenant(tenant)}
+                      >
+                        End tenancy
+                      </Button>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
             <Table>
               <TableHeader className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <TableRow className="hover:bg-transparent">

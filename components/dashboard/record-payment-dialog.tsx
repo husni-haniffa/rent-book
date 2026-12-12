@@ -89,27 +89,31 @@ function formatDate(value: string) {
 }
 
 function PaymentForm({
-  outstanding,
+  maxAmount,
+  initialAmount,
+  amountDescription,
   isSaving,
   onCancel,
   onSubmit,
 }: {
-  outstanding: number;
+  maxAmount: number;
+  initialAmount: number;
+  amountDescription: string;
   isSaving: boolean;
   onCancel: () => void;
   onSubmit: (value: PaymentInput) => void;
 }) {
   const formSchema = recordPaymentSchema.refine(
-    (value) => Number(value.amount) <= outstanding,
+    (value) => Number(value.amount) <= maxAmount,
     {
-      message: "Payment cannot exceed the outstanding balance.",
+      message: "Payment cannot exceed the amount available for this payment.",
       path: ["amount"],
     },
   );
   const today = format(new Date(), "yyyy-MM-dd");
   const form = useForm({
     defaultValues: {
-      amount: outstanding.toFixed(2),
+      amount: initialAmount.toFixed(2),
       paidOn: today,
       paymentMethod: "cash" as "cash" | "bank",
       notes: "",
@@ -136,9 +140,9 @@ function PaymentForm({
           name="amount"
           validators={{
             onBlur: paymentAmountFieldSchema.refine(
-              (value) => Number(value) <= outstanding,
+              (value) => Number(value) <= maxAmount,
               {
-                message: "Payment cannot exceed the outstanding balance.",
+                message: "Payment cannot exceed the amount available for this payment.",
               },
             ),
           }}
@@ -156,7 +160,7 @@ function PaymentForm({
                   type="number"
                   inputMode="decimal"
                   min="0.01"
-                  max={outstanding.toFixed(2)}
+                  max={maxAmount.toFixed(2)}
                   step="0.01"
                   required
                   value={field.state.value}
@@ -165,7 +169,7 @@ function PaymentForm({
                   aria-invalid={invalid}
                 />
                 <FieldDescription>
-                  Outstanding balance: {formatLkr(outstanding)}
+                  {amountDescription}
                 </FieldDescription>
                 <FieldError>{invalid ? errors.join(", ") : undefined}</FieldError>
               </Field>
@@ -261,7 +265,7 @@ function PaymentForm({
           {([canSubmit]) => (
             <Button
               type="submit"
-              disabled={!canSubmit || isSaving || outstanding <= 0}
+              disabled={!canSubmit || isSaving || maxAmount <= 0}
               className="bg-emerald-700 text-white hover:bg-emerald-800"
             >
               {isSaving ? "Recording..." : "Record payment"}
@@ -277,12 +281,17 @@ export function RecordPaymentDialog({
   tenantId,
   tenantName,
   outstanding,
+  period,
   open,
   onOpenChange,
 }: {
   tenantId: string;
   tenantName: string;
   outstanding: number;
+  period?: {
+    label: string;
+    balance: number;
+  } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -331,14 +340,21 @@ export function RecordPaymentDialog({
           <DialogHeader>
             <DialogTitle>Record rent payment</DialogTitle>
             <DialogDescription>
-              Recording a payment for {tenantName}. It will be applied to the
-              oldest unpaid rent periods first.
+              {period
+                ? `For ${period.label}, the amount starts at its remaining balance. Payments are applied to the oldest unpaid rent periods first.`
+                : `Recording a payment for ${tenantName}. It will be applied to the oldest unpaid rent periods first.`}
             </DialogDescription>
           </DialogHeader>
           {open && (
             <PaymentForm
-              key={`${tenantId}-${outstanding}`}
-              outstanding={outstanding}
+              key={`${tenantId}-${period?.label ?? "tenant"}-${period?.balance ?? outstanding}`}
+              maxAmount={period ? Math.min(period.balance, outstanding) : outstanding}
+              initialAmount={period ? Math.min(period.balance, outstanding) : outstanding}
+              amountDescription={
+                period
+                  ? `This period balance: ${formatLkr(period.balance)}.`
+                  : `Tenant outstanding balance: ${formatLkr(outstanding)}.`
+              }
               isSaving={paymentMutation.isPending}
               onCancel={() => onOpenChange(false)}
               onSubmit={(input) => paymentMutation.mutate(input)}

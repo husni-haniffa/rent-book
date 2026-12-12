@@ -14,8 +14,17 @@ export type PropertyInput = {
   notes: string | null;
 };
 
+export type PropertyListItem = Property & {
+  activeTenant: {
+    id: string;
+    name: string;
+    rent_amount: number;
+    rent_period: "monthly" | "daily";
+  } | null;
+};
+
 export type PropertyListResponse = {
-  properties: Property[];
+  properties: PropertyListItem[];
   page: number;
   pageSize: number;
   total: number;

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "@tanstack/react-form";
 import { Archive, MapPin, Pencil, Plus } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -306,7 +307,10 @@ export function PropertiesManager() {
         },
       ),
     onSuccess: async (_property, variables) => {
-      await queryClient.invalidateQueries({ queryKey: ["properties"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+      ]);
       setIsFormOpen(false);
       setEditingProperty(null);
 
@@ -330,7 +334,10 @@ export function PropertiesManager() {
         { method: "POST" },
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["properties"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["properties"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] }),
+      ]);
       if (page > 1 && properties.length === 1) {
         setPage((current) => current - 1);
       }
@@ -342,7 +349,7 @@ export function PropertiesManager() {
 
   const properties = propertiesQuery.data?.properties ?? [];
   const total = propertiesQuery.data?.total ?? 0;
-  const pageSize = propertiesQuery.data?.pageSize ?? 10;
+  const pageSize = propertiesQuery.data?.pageSize ?? 5;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   function openCreateForm() {
@@ -425,61 +432,154 @@ export function PropertiesManager() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-            <Table>
+            <div className="divide-y divide-slate-100 lg:hidden">
+              {properties.map((property) => (
+                <article
+                  key={property.id}
+                  className="px-4 py-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="break-words font-semibold text-slate-950">
+                        {property.name}
+                      </h2>
+                      <span
+                        className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
+                          property.activeTenant
+                            ? "bg-emerald-50 text-emerald-800"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {property.activeTenant ? "Occupied" : "Vacant"}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${property.name}`}
+                        onClick={() => openEditForm(property)}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-slate-600 hover:bg-amber-50 hover:text-amber-800"
+                        aria-label={`Archive ${property.name}`}
+                        onClick={() => setArchivingProperty(property)}
+                      >
+                        <Archive aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="mt-2 break-words text-sm text-slate-600">
+                    {property.address}
+                  </p>
+                  {property.notes && (
+                    <p className="mt-2 break-words text-sm text-slate-500">
+                      {property.notes}
+                    </p>
+                  )}
+                  {property.activeTenant ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-sm">
+                        <p className="font-medium text-slate-900">
+                          {property.activeTenant.name}
+                        </p>
+                        <p className="mt-1 text-slate-600">
+                          LKR {property.activeTenant.rent_amount.toLocaleString("en-LK", {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          {property.activeTenant.rent_period}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/dashboard/tenants/${encodeURIComponent(property.activeTenant.id)}`}
+                        className="text-sm font-medium text-emerald-800 underline-offset-4 hover:underline"
+                      >
+                        Rent history
+                      </Link>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-slate-500">
+                      No current tenant
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto lg:block">
+              <Table>
               <TableHeader className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <TableRow className="hover:bg-transparent">
-                    <TableHead className="px-5 py-3.5"> 
-                      Property
-                    </TableHead>
-                    <TableHead className="px-5 py-3.5">
-                      Address
-                    </TableHead>
-                    <TableHead className="px-5 py-3.5">
-                      Notes
-                    </TableHead>
-                    <TableHead className="px-5 py-3.5 text-right">
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
+                  <TableHead className="px-5 py-3.5">Property</TableHead>
+                  <TableHead className="px-5 py-3.5">Address</TableHead>
+                  <TableHead className="px-5 py-3.5">Occupancy</TableHead>
+                  <TableHead className="px-5 py-3.5">Current tenant</TableHead>
+                  <TableHead className="px-5 py-3.5">Rent history</TableHead>
+                  <TableHead className="px-5 py-3.5">Notes</TableHead>
+                  <TableHead className="px-5 py-3.5 text-right">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                  {properties.map((property) => (
-                    <TableRow key={property.id} className="align-top">
-                      <TableHead className="px-5 py-4 font-medium text-slate-900">
-                        {property.name}
-                      </TableHead>
-                      <TableCell className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">
-                        {property.address}
-                      </TableCell>
-                      <TableCell className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">
-                        {property.notes || "—"}
-                      </TableCell>
-                      <TableCell className="px-5 py-3">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Edit ${property.name}`}
-                            onClick={() => openEditForm(property)}
-                          >
-                            <Pencil aria-hidden="true" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-slate-600 hover:bg-amber-50 hover:text-amber-800"
-                            aria-label={`Archive ${property.name}`}
-                            onClick={() => setArchivingProperty(property)}
-                          >
-                            <Archive aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                {properties.map((property) => (
+                  <TableRow key={property.id} className="align-top">
+                    <TableHead className="px-5 py-4 font-medium text-slate-900">
+                      {property.name}
+                    </TableHead>
+                    <TableCell className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">
+                      {property.address}
+                    </TableCell>
+                    <TableCell className="px-5 py-4 text-slate-700">
+                      {property.activeTenant ? "Occupied" : "Vacant"}
+                    </TableCell>
+                    <TableCell className="px-5 py-4 text-slate-700">
+                      {property.activeTenant?.name ?? "—"}
+                    </TableCell>
+                    <TableCell className="px-5 py-4">
+                      {property.activeTenant ? (
+                        <Link
+                          href={`/dashboard/tenants/${encodeURIComponent(property.activeTenant.id)}`}
+                          className="font-medium text-emerald-800 underline-offset-4 hover:underline"
+                        >
+                          View rent history
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">
+                      {property.notes || "—"}
+                    </TableCell>
+                    <TableCell className="px-5 py-3">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Edit ${property.name}`}
+                          onClick={() => openEditForm(property)}
+                        >
+                          <Pencil aria-hidden="true" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-slate-600 hover:bg-amber-50 hover:text-amber-800"
+                          aria-label={`Archive ${property.name}`}
+                          onClick={() => setArchivingProperty(property)}
+                        >
+                          <Archive aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
-            </Table>
+              </Table>
             </div>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-sm text-slate-600" aria-live="polite">

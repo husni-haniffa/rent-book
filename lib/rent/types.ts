@@ -86,6 +86,25 @@ export type PaymentReceipt = {
   }>;
 };
 
+export type RentPeriodReceipt = {
+  rentEntryId: string;
+  periodStart: string;
+  periodEnd: string;
+  amount: number;
+  paid: number;
+  balance: number;
+  paymentStatus: PaymentStatus;
+  isOverdue: boolean;
+  payments: Array<{
+    paymentId: string;
+    amountAllocated: number;
+    paymentAmount: number;
+    paidOn: string;
+    paymentMethod: PaymentMethod;
+    notes: string | null;
+  }>;
+};
+
 export type RentApiError = {
   error?: {
     code?: string;
