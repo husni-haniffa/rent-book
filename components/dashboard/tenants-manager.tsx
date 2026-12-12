@@ -4,6 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { CalendarDays, Pencil, Plus, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,14 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Pagination,
   PaginationContent,
@@ -213,24 +222,29 @@ function TenantForm({
               return (
                 <Field data-invalid={invalid}>
                   <FieldLabel htmlFor={field.name}>Property</FieldLabel>
-                  <select
-                    id={field.name}
-                    name={field.name}
+                  <Select
                     value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    aria-invalid={invalid}
-                    className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                    onValueChange={(value) =>
+                      field.handleChange(value ?? "")
+                    }
                   >
-                    <option value="" disabled>
-                      Select an active property
-                    </option>
-                    {properties.map((property) => (
-                      <option key={property.id} value={property.id}>
-                        {property.name} — {property.address}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id={field.name}
+                      name={field.name}
+                      onBlur={field.handleBlur}
+                      aria-invalid={invalid}
+                      className="w-full"
+                    >
+                      <SelectValue placeholder="Select an active property" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {properties.map((property) => (
+                        <SelectItem key={property.id} value={property.id}>
+                          {property.name} — {property.address}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {properties.length === 0 && (
                     <FieldDescription>
                       Add an active property before creating a tenancy.
@@ -333,18 +347,26 @@ function TenantForm({
             {(field) => (
               <Field>
                 <FieldLabel htmlFor={field.name}>Rent period</FieldLabel>
-                <select
-                  id={field.name}
-                  name={field.name}
+                <Select
                   value={field.state.value}
-                  onChange={(event) =>
-                    field.handleChange(event.target.value as "monthly" | "daily")
-                  }
-                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  onValueChange={(value) => {
+                    if (value === "monthly" || value === "daily") {
+                      field.handleChange(value);
+                    }
+                  }}
                 >
-                  <option value="monthly">Monthly</option>
-                  <option value="daily">Daily</option>
-                </select>
+                  <SelectTrigger
+                    id={field.name}
+                    name={field.name}
+                    className="w-full"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="daily">Daily</SelectItem>
+                  </SelectContent>
+                </Select>
               </Field>
             )}
           </form.Field>
@@ -528,7 +550,7 @@ function TenantForm({
                 <FieldLabel htmlFor={field.name}>
                   Notes <span className="font-normal text-slate-500">(optional)</span>
                 </FieldLabel>
-                <textarea
+                <Textarea
                   id={field.name}
                   name={field.name}
                   rows={3}
@@ -538,7 +560,7 @@ function TenantForm({
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={invalid}
-                  className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                  className="text-sm"
                 />
                 <FieldError>
                   {invalid ? errors.join(", ") : undefined}
@@ -896,6 +918,7 @@ export function TenantsManager() {
           </div>
         ) : (
           <>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <TableRow className="hover:bg-transparent">
@@ -913,12 +936,23 @@ export function TenantsManager() {
                 {tenants.map((tenant) => (
                   <TableRow key={tenant.id} className="align-top">
                     <TableHead className="px-5 py-4 font-medium text-slate-900">
-                      <div>{tenant.name}</div>
+                      <Link
+                        href={`/dashboard/tenants/${encodeURIComponent(tenant.id)}`}
+                        className="font-medium text-emerald-800 underline-offset-4 hover:underline"
+                      >
+                        {tenant.name}
+                      </Link>
                       {tenant.phone && (
                         <div className="mt-1 font-normal text-slate-500">
                           {tenant.phone}
                         </div>
                       )}
+                      <Link
+                        href={`/dashboard/tenants/${encodeURIComponent(tenant.id)}`}
+                        className="mt-1 block text-sm text-slate-600 underline-offset-4 hover:text-emerald-800 hover:underline"
+                      >
+                        Rent history
+                      </Link>
                     </TableHead>
                     <TableCell className="max-w-xs whitespace-normal px-5 py-4">
                       {tenant.property ? (
@@ -1000,6 +1034,7 @@ export function TenantsManager() {
                 ))}
               </TableBody>
             </Table>
+            </div>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-sm text-slate-600" aria-live="polite">
                 Showing {(page - 1) * pageSize + 1}–

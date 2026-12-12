@@ -22,6 +22,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Pagination,
   PaginationContent,
@@ -204,7 +205,7 @@ function PropertyForm({
                 <FieldLabel htmlFor={field.name}>
                   Notes <span className="font-normal text-slate-500">(optional)</span>
                 </FieldLabel>
-                <textarea
+                <Textarea
                   id={field.name}
                   name={field.name}
                   maxLength={2000}
@@ -214,7 +215,7 @@ function PropertyForm({
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={invalid}
-                  className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
+                  className="text-sm"
                 />
                 <FieldDescription>
                   Optional details, up to 2,000 characters.
@@ -424,6 +425,7 @@ export function PropertiesManager() {
           </div>
         ) : (
           <>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <TableRow className="hover:bg-transparent">
@@ -478,6 +480,7 @@ export function PropertiesManager() {
                   ))}
               </TableBody>
             </Table>
+            </div>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-sm text-slate-600" aria-live="polite">
                 {total === 0
