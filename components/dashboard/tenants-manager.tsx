@@ -3,11 +3,11 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { CalendarDays, Pencil, Plus, UserRound } from "lucide-react";
+import { Building2, CalendarDays, Pencil, Plus, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Dialog,
@@ -848,22 +848,37 @@ export function TenantsManager() {
           </p>
           <h1
             id="tenants-heading"
-            className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
           >
             Tenants
           </h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
             Manage current tenancies and keep a history of past tenants.
           </p>
         </div>
-        <Button
-          size="lg"
-          className="h-10 w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto"
-          onClick={openCreateForm}
-        >
-          <Plus aria-hidden="true" />
-          Add tenant
-        </Button>
+        {propertiesQuery.data?.properties.length === 0 ? (
+          <Link
+            href="/dashboard/properties"
+            className={buttonVariants({
+              variant: "outline",
+              className:
+                "h-10 w-full border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-50 sm:w-auto",
+            })}
+          >
+            <Building2 aria-hidden="true" />
+            Add a property first
+          </Link>
+        ) : (
+          <Button
+            size="lg"
+            disabled={propertiesQuery.isPending || propertiesQuery.isError}
+            className="h-10 w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto"
+            onClick={openCreateForm}
+          >
+            <Plus aria-hidden="true" />
+            {propertiesQuery.isPending ? "Loading properties..." : "Add tenant"}
+          </Button>
+        )}
       </div>
 
       <div className="mt-7 flex gap-2 border-b border-slate-200">
@@ -884,7 +899,7 @@ export function TenantsManager() {
         ))}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {tenantsQuery.isPending ? (
           <div className="p-8 text-center text-sm text-slate-600" role="status">
             Loading tenants...
@@ -901,28 +916,71 @@ export function TenantsManager() {
               Try again
             </Button>
           </div>
+        ) : tenants.length === 0 &&
+          status === "active" &&
+          propertiesQuery.isPending ? (
+          <div className="p-8 text-center text-sm text-slate-600" role="status">
+            Loading your properties...
+          </div>
+        ) : tenants.length === 0 &&
+          status === "active" &&
+          propertiesQuery.isError ? (
+          <div className="flex flex-col items-center gap-3 p-8 text-center">
+            <p className="text-sm text-slate-700">
+              We couldn&apos;t load your properties, so tenant setup isn&apos;t
+              available yet.
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => void propertiesQuery.refetch()}
+            >
+              Try again
+            </Button>
+          </div>
         ) : tenants.length === 0 ? (
-          <div className="px-6 py-14 text-center">
+          <div className="px-5 py-10 text-center sm:px-6 sm:py-14">
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-              <UserRound aria-hidden="true" className="size-5" />
+              {status === "active" && properties.length === 0 ? (
+                <Building2 aria-hidden="true" className="size-5" />
+              ) : (
+                <UserRound aria-hidden="true" className="size-5" />
+              )}
             </div>
-            <h2 className="mt-4 text-lg font-semibold">
-              {status === "active" ? "No active tenants" : "No tenancy history"}
+            <h2 className="mt-4 text-lg font-semibold text-slate-950">
+              {status === "active"
+                ? properties.length === 0
+                  ? "Add a property before a tenant"
+                  : "No active tenants yet"
+                : "No tenancy history yet"}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
               {status === "active"
-                ? "Add a tenant to an active property to start tracking its tenancy."
-                : "Ended tenancies will appear here and remain part of your records."}
+                ? properties.length === 0
+                  ? "Tenants are linked to a property. Add the property first, then come back to set up its tenancy."
+                  : "Add a tenant to an active property to start tracking rent and tenancy dates."
+                : "When a tenancy ends, its history will remain available here."}
             </p>
-            {status === "active" && (
-              <Button
-                className="mt-5 bg-emerald-700 text-white hover:bg-emerald-800"
-                onClick={openCreateForm}
-              >
-                <Plus aria-hidden="true" />
-                Add tenant
-              </Button>
-            )}
+            {status === "active" &&
+              (properties.length === 0 ? (
+                <Link
+                  href="/dashboard/properties"
+                  className={buttonVariants({
+                    className:
+                      "mt-5 h-10 w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto",
+                  })}
+                >
+                  <Plus aria-hidden="true" />
+                  Add your first property
+                </Link>
+              ) : (
+                <Button
+                  className="mt-5 w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto"
+                  onClick={openCreateForm}
+                >
+                  <Plus aria-hidden="true" />
+                  Add tenant
+                </Button>
+              ))}
           </div>
         ) : (
           <>

@@ -378,11 +378,11 @@ export function PropertiesManager() {
           </p>
           <h1
             id="properties-heading"
-            className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
           >
             Properties
           </h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
             Keep your rental properties organized in one place.
           </p>
         </div>
@@ -396,7 +396,7 @@ export function PropertiesManager() {
         </Button>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:mt-8">
         {propertiesQuery.isPending ? (
           <div className="p-8 text-center text-sm text-slate-600" role="status">
             Loading your properties...
@@ -414,7 +414,7 @@ export function PropertiesManager() {
             </Button>
           </div>
         ) : properties.length === 0 ? (
-          <div className="px-6 py-14 text-center">
+          <div className="px-5 py-10 text-center sm:px-6 sm:py-14">
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
               <MapPin aria-hidden="true" className="size-5" />
             </div>

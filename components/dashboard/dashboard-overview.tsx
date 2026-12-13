@@ -2,10 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
+import { ArrowRight, Building2, Plus, UsersRound } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -62,25 +62,10 @@ export function DashboardOverviewPage() {
     retry: 1,
   });
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
-  const lastErrorToastAt = useRef(0);
   const overview = overviewQuery.data;
   const selectedTenant = overview?.owingTenants.find(
     (tenant) => tenant.id === selectedTenantId,
   );
-
-  useEffect(() => {
-    if (
-      overviewQuery.isError &&
-      overviewQuery.errorUpdatedAt !== lastErrorToastAt.current
-    ) {
-      lastErrorToastAt.current = overviewQuery.errorUpdatedAt;
-      toast.error(overviewQuery.error.message);
-    }
-  }, [
-    overviewQuery.isError,
-    overviewQuery.error,
-    overviewQuery.errorUpdatedAt,
-  ]);
 
   const cards = [
     {
@@ -112,58 +97,141 @@ export function DashboardOverviewPage() {
   ];
 
   return (
-    <section className="space-y-8" aria-labelledby="dashboard-heading">
-      <header>
-        <p className="text-sm font-semibold tracking-wide text-emerald-700">
-          RentBook workspace
-        </p>
-        <h1
-          id="dashboard-heading"
-          className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
-          Dashboard
-        </h1>
+    <section className="space-y-6 sm:space-y-8" aria-labelledby="dashboard-heading">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold tracking-wide text-emerald-700">
+            RentBook workspace
+          </p>
+          <h1
+            id="dashboard-heading"
+            className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
+          >
+            Dashboard
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+            A clear view of your properties, tenancies, and rent.
+          </p>
+        </div>
+        {overview && overview.activeProperties > 0 && (
+          <Link
+            href="/dashboard/properties"
+            className={buttonVariants({
+              variant: "outline",
+              className:
+                "w-full border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-50 sm:w-auto",
+            })}
+          >
+            <Building2 aria-hidden="true" />
+            Manage properties
+          </Link>
+        )}
       </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => (
-          <Card key={card.title} className="border-slate-200 shadow-none">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">
-                {card.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p
-                className="text-2xl font-semibold tracking-tight text-slate-950"
-                aria-live="polite"
-              >
-                {overviewQuery.isPending ? "Loading…" : card.value}
-              </p>
-              <p className="mt-1 text-sm text-slate-600">{card.detail}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {overviewQuery.isError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-          <p>Dashboard data could not be loaded.</p>
+      {overviewQuery.isError ? (
+        <div
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950 sm:p-6"
+          role="alert"
+        >
+          <h2 className="font-semibold">Your dashboard is temporarily unavailable</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-amber-900">
+            We couldn&apos;t load your rent information. Your saved properties
+            and tenants haven&apos;t been changed. Please try again in a little
+            while.
+          </p>
           <Button
             variant="outline"
-            className="mt-3 border-rose-300 bg-white"
+            className="mt-4 border-amber-300 bg-white"
             onClick={() => void overviewQuery.refetch()}
           >
             Try again
           </Button>
         </div>
-      )}
+      ) : overview && overview.activeProperties === 0 ? (
+        <div className="rounded-2xl border border-emerald-100 bg-white p-5 sm:p-8">
+          <div className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-800">
+            <Building2 aria-hidden="true" className="size-6" />
+          </div>
+          <p className="mt-5 text-sm font-semibold text-emerald-800">
+            A simple place to start
+          </p>
+          <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
+            Add your first property
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+            Add the place you rent out. Next, add its tenant and RentBook will
+            start keeping track of rent periods and payments.
+          </p>
+          <Link
+            href="/dashboard/properties"
+            className={buttonVariants({
+              className:
+                "mt-5 h-10 w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto",
+            })}
+          >
+            <Plus aria-hidden="true" />
+            Add your first property
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            {cards.map((card) => (
+              <Card
+                key={card.title}
+                className="border-slate-200/80 shadow-none"
+              >
+                <CardHeader className="gap-2 p-3 pb-0 sm:p-5 sm:pb-0">
+                  <CardTitle className="text-xs font-medium leading-5 text-slate-600 sm:text-sm">
+                    {card.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 pt-2 sm:p-5 sm:pt-2">
+                  <p
+                    className="text-base font-semibold tracking-tight text-slate-950 sm:text-2xl"
+                    aria-live="polite"
+                  >
+                    {overviewQuery.isPending ? "Loading…" : card.value}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
+                    {card.detail}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {overview && overview.occupiedProperties === 0 && (
+            <div className="flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div>
+                <h2 className="font-semibold text-slate-950">
+                  Next, add a tenant
+                </h2>
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  Once a tenant is added to a property, rent periods will be
+                  generated automatically.
+                </p>
+              </div>
+              <Link
+                href="/dashboard/tenants"
+                className={buttonVariants({
+                  variant: "outline",
+                  className:
+                    "w-full shrink-0 border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-100 sm:w-auto",
+                })}
+              >
+                <UsersRound aria-hidden="true" />
+                Go to tenants
+              </Link>
+            </div>
+          )}
 
       <section
         aria-labelledby="who-owes-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-5">
           <div>
             <h2 id="who-owes-heading" className="font-semibold text-slate-950">
               Who owes me
@@ -182,22 +250,22 @@ export function DashboardOverviewPage() {
           )}
         </div>
         {overviewQuery.isPending ? (
-          <p className="p-6 text-sm text-slate-600" role="status">
+          <p className="p-4 text-sm text-slate-600 sm:p-6" role="status">
             Loading tenants...
           </p>
         ) : !overview ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             Tenant balances are unavailable.
           </p>
         ) : !overview.owingTenants.length ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             No tenants currently owe rent.
           </p>
         ) : (
           <>
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-slate-100 lg:hidden">
               {overview.owingTenants.map((tenant) => (
-                <article key={tenant.id} className="space-y-3 p-4">
+                <article key={tenant.id} className="space-y-3 px-4 py-4 sm:px-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="break-words font-semibold text-slate-950">
@@ -226,7 +294,7 @@ export function DashboardOverviewPage() {
                 </article>
               ))}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -272,9 +340,9 @@ export function DashboardOverviewPage() {
 
       <section
         aria-labelledby="properties-glance-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
       >
-        <div className="border-b border-slate-200 px-5 py-4">
+        <div className="border-b border-slate-200 px-4 py-4 sm:px-5">
           <h2
             id="properties-glance-heading"
             className="font-semibold text-slate-950"
@@ -283,25 +351,25 @@ export function DashboardOverviewPage() {
           </h2>
         </div>
         {overviewQuery.isPending ? (
-          <p className="p-6 text-sm text-slate-600" role="status">
+          <p className="p-4 text-sm text-slate-600 sm:p-6" role="status">
             Loading properties...
           </p>
         ) : !overview ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             Property information is unavailable.
           </p>
         ) : !overview.properties.length ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             No active properties yet.
           </p>
         ) : (
           <>
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-slate-100 lg:hidden">
               {overview.properties.map((property) => {
                 const occupied = property.tenantName !== null;
 
                 return (
-                  <article key={property.id} className="space-y-3 p-4">
+                  <article key={property.id} className="space-y-3 px-4 py-4 sm:px-5">
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="min-w-0 break-words font-semibold text-slate-950">
                         {property.name}
@@ -351,7 +419,7 @@ export function DashboardOverviewPage() {
                 );
               })}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -402,9 +470,9 @@ export function DashboardOverviewPage() {
 
       <section
         aria-labelledby="recent-payments-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+        className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
       >
-        <div className="border-b border-slate-200 px-5 py-4">
+        <div className="border-b border-slate-200 px-4 py-4 sm:px-5">
           <h2
             id="recent-payments-heading"
             className="font-semibold text-slate-950"
@@ -413,22 +481,22 @@ export function DashboardOverviewPage() {
           </h2>
         </div>
         {overviewQuery.isPending ? (
-          <p className="p-6 text-sm text-slate-600" role="status">
+          <p className="p-4 text-sm text-slate-600 sm:p-6" role="status">
             Loading payments...
           </p>
         ) : !overview ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             Recent payments are unavailable.
           </p>
         ) : !overview.recentPayments.length ? (
-          <p className="p-6 text-sm text-slate-600">
+          <p className="p-4 text-sm text-slate-600 sm:p-6">
             No payments have been recorded yet.
           </p>
         ) : (
           <>
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="divide-y divide-slate-100 lg:hidden">
               {overview.recentPayments.map((payment) => (
-                <article key={payment.id} className="flex items-center justify-between gap-3 p-4">
+                <article key={payment.id} className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
                   <div className="min-w-0">
                     <h3 className="break-words font-medium text-slate-900">
                       {payment.tenantName}
@@ -444,7 +512,7 @@ export function DashboardOverviewPage() {
                 </article>
               ))}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -477,6 +545,8 @@ export function DashboardOverviewPage() {
           </>
         )}
       </section>
+        </>
+      )}
 
       <RecordPaymentDialog
         open={selectedTenant !== undefined}
