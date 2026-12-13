@@ -20,7 +20,7 @@ async function TenantRentContent({ params }: TenantRentPageProps) {
   const { tenantId } = await params;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <TenantRentManager tenantId={tenantId} />
     </main>
   );
@@ -28,7 +28,7 @@ async function TenantRentContent({ params }: TenantRentPageProps) {
 
 function TenantRentFallback() {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <p className="text-sm font-semibold tracking-wide text-emerald-700">
         Rent history
       </p>

@@ -166,11 +166,11 @@ export function TenantRentManager({ tenantId }: { tenantId: string }) {
           </p>
           <h1
             id="tenant-rent-heading"
-            className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"
+            className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
           >
             {data?.tenant.name ?? "Tenant rent"}
           </h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
             {data
               ? `${data.tenant.rent_period === "monthly" ? "Monthly" : "Daily"} rent · ${formatLkr(data.tenant.rent_amount)} per period`
               : "Review generated rent periods and payments."}
@@ -188,14 +188,14 @@ export function TenantRentManager({ tenantId }: { tenantId: string }) {
           <Button
             disabled={!data || data.outstanding <= 0}
             onClick={openTenantPayment}
-            className="bg-emerald-700 text-white hover:bg-emerald-800"
+            className="w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto"
           >
             Record payment
           </Button>
         </div>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {entriesQuery.isPending ? (
           <div className="p-8 text-center text-sm text-slate-600" role="status">
             Loading rent history...
@@ -210,10 +210,14 @@ export function TenantRentManager({ tenantId }: { tenantId: string }) {
             </Button>
           </div>
         ) : !data || data.entries.length === 0 ? (
-          <div className="p-10 text-center">
-            <h2 className="text-lg font-semibold">No rent periods yet</h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Rent periods are generated automatically through today.
+          <div className="px-5 py-10 text-center sm:px-8 sm:py-12">
+            <h2 className="text-lg font-semibold text-slate-950">
+              No rent periods yet
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+              Rent periods are created automatically from the tenancy start
+              date. If the move-in date is in the future, they will appear
+              when the tenancy begins.
             </p>
           </div>
         ) : (

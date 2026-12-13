@@ -17,7 +17,7 @@ export function rentDatabaseError(error: DatabaseError) {
         error: {
           code: "DATABASE_ACCESS_DENIED",
           message:
-            "Supabase denied access. Check the Clerk integration and rent-data row-level security policies.",
+            "We couldn't access your rent information. Please refresh the page and try again.",
         },
       },
       { status: 403 },
@@ -34,7 +34,7 @@ export function rentDatabaseError(error: DatabaseError) {
         error: {
           code: "RENT_SCHEMA_UNAVAILABLE",
           message:
-            "Rent tracking is not available yet. Apply the rent entries migration and refresh the Supabase API schema.",
+            "Rent information is temporarily unavailable. Your properties and tenants are still saved. Please try again later.",
         },
       },
       { status: 503 },
